@@ -1,0 +1,9 @@
+{
+  "id": "table-compact",
+  "name": "Table Compact",
+  "version": "1.0.0",
+  "minAppVersion": "0.15.0",
+  "description": "Remove extra padding spaces from markdown tables on save, keeping one space per side.",
+  "author": "jaogoy@gmail.com",
+  "isDesktopOnly": false
+}
