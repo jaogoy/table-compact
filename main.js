@@ -51,10 +51,28 @@ module.exports = class TableCompactPlugin extends Plugin {
  *   - Regular cells:  |  foo bar  |  =>  | foo bar |
  *   - Separator rows: |  -------  |  =>  | --- |
  *     Alignment markers are preserved: :--- ---: :---:
+ *
+ * Lines inside fenced code blocks (``` ... ```) are skipped entirely,
+ * so ASCII art or other pipe-containing content is never touched.
  */
 function compactTables(content) {
-  return content.replace(/^\|(.+)\|$/gm, (match) => {
-    const cells = match.slice(1, -1).split('|');
+  let inCodeBlock = false;
+
+  return content.split('\n').map(line => {
+    // A line of 3+ backticks (optionally followed by a language tag) opens or
+    // closes a fenced code block. Toggle the flag and leave the line as-is.
+    if (/^`{3,}/.test(line)) {
+      inCodeBlock = !inCodeBlock;
+      return line;
+    }
+
+    // Inside a code block: never touch the content.
+    if (inCodeBlock) return line;
+
+    // Outside a code block: compact table rows only.
+    if (!/^\|.+\|$/.test(line)) return line;
+
+    const cells = line.slice(1, -1).split('|');
     const normalized = cells.map(cell => {
       const t = cell.trim();
       // Separator cell: optional colon + dashes + optional colon
@@ -66,5 +84,5 @@ function compactTables(content) {
       return ' ' + t + ' ';
     }).join('|');
     return '|' + normalized + '|';
-  });
+  }).join('\n');
 }
